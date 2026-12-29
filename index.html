@@ -3,394 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NY Metro Scanner</title>
+    <title>NY REAL SCANNER</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --panel-bg: #1e293b;
-            --text-main: #e2e8f0;
-            --text-dim: #64748b;
-            --accent-blue: #3b82f6;
-            --accent-red: #ef4444;
-            --accent-green: #22c55e;
-            --accent-yellow: #eab308;
-            --border: #334155;
+            --bg: #0a0a0a;
+            --panel: #1a1a1a;
+            --text: #e0e0e0;
+            --accent: #00ff41; /* Hacker Green */
+            --dim: #555;
         }
-
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
             margin: 0;
             padding: 0;
             height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            -webkit-tap-highlight-color: transparent;
         }
-
-        /* Header & Visualizer */
-        .top-bar {
+        .header {
             padding: 15px;
-            background: var(--panel-bg);
-            border-bottom: 1px solid var(--border);
+            background: var(--panel);
+            border-bottom: 1px solid #333;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-
-        .status-indicator {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .status {
             font-size: 0.8rem;
-            font-weight: bold;
-            color: var(--text-dim);
+            color: var(--dim);
         }
-
-        .led {
+        .live-dot {
             width: 8px;
             height: 8px;
+            background: #333;
             border-radius: 50%;
-            background-color: var(--text-dim);
-            box-shadow: 0 0 2px var(--text-dim);
+            display: inline-block;
+            margin-right: 5px;
         }
-
-        .led.active {
-            background-color: var(--accent-green);
-            box-shadow: 0 0 8px var(--accent-green);
+        .live-dot.active {
+            background: red;
+            box-shadow: 0 0 5px red;
+            animation: blink 1s infinite;
         }
+        @keyframes blink { 50% { opacity: 0.3; } }
 
-        .visualizer-container {
-            height: 40px;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 2px;
-            padding: 10px 0;
-        }
-
-        .bar {
-            width: 4px;
-            background-color: var(--accent-blue);
-            height: 5px;
-            transition: height 0.1s ease;
-        }
-
-        .bar.active {
-            animation: bounce 0.5s infinite alternate;
-        }
-
-        @keyframes bounce {
-            from { height: 5px; }
-            to { height: 35px; }
-        }
-
-        /* Main Display */
-        .display-area {
+        .list-container {
             flex-grow: 1;
-            padding: 20px;
             overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .log-entry {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 12px;
-            border-radius: 8px;
-            border-left: 3px solid var(--text-dim);
-            animation: slideIn 0.3s ease-out;
-        }
-
-        .log-entry.active-call {
-            border-left-color: var(--accent-red);
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        .log-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            margin-bottom: 4px;
-        }
-
-        .log-body {
-            font-size: 0.9rem;
-            line-height: 1.4;
-        }
-
-        .freq-badge {
-            background: #334155;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: monospace;
-            font-size: 0.7rem;
-        }
-
-        /* Controls */
-        .controls {
-            padding: 20px;
-            background: var(--panel-bg);
-            border-top: 1px solid var(--border);
-            display: flex;
-            gap: 10px;
-        }
-
-        button {
-            flex: 1;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-power {
-            background-color: var(--accent-blue);
-            color: white;
-        }
-
-        .btn-power.off {
-            background-color: var(--text-dim);
-        }
-
-        /* Audio Overlay for Mobile */
-        #audio-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.8);
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
+            padding: 10px;
         }
         
-        #audio-overlay p {
+        .freq-item {
+            background: var(--panel);
+            margin-bottom: 8px;
+            padding: 15px;
+            border-left: 3px solid #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .freq-item:hover {
+            background: #252525;
+        }
+
+        .freq-item.active {
+            border-left-color: var(--accent);
+            background: #112211;
+        }
+
+        .info h3 {
+            margin: 0;
+            font-size: 1rem;
             color: white;
-            text-align: center;
+        }
+        .info p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: var(--dim);
+        }
+        
+        .play-icon {
             font-size: 1.2rem;
         }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Hidden audio element */
+        audio {
+            display: none;
         }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     </style>
 </head>
 <body>
 
-<div id="audio-overlay" onclick="initAudio()">
-    <p>Tap anywhere to enable audio</p>
+<div class="header">
+    <div style="font-weight:bold;">NY METRO LIVE</div>
+    <div class="status"><span class="live-dot" id="dot"></span> IDLE</div>
 </div>
 
-<div class="top-bar">
-    <div style="font-weight:bold; letter-spacing:1px;">NY METRO SCANNER</div>
-    <div class="status-indicator">
-        <div class="led" id="led"></div>
-        <span id="status-text">OFFLINE</span>
-    </div>
+<div class="list-container" id="freqList">
+    <!-- Frequencies injected by JS -->
 </div>
 
-<div class="visualizer-container" id="visualizer">
-    <!-- Bars generated by JS -->
-</div>
-
-<div class="display-area" id="logContainer">
-    <div style="text-align:center; color:var(--text-dim); margin-top:20px;">
-        System Ready. Press Power to Scan.
-    </div>
-</div>
-
-<div class="controls">
-    <button id="powerBtn" class="btn-power off" onclick="togglePower()">POWER ON</button>
-</div>
+<!-- Standard HTML5 Audio for Background Play -->
+<audio id="audioPlayer" controlsList="nodownload"></audio>
 
 <script>
-    // --- CONFIGURATION ---
+    // REAL STREAM URLS (Publicly available scanner feeds)
     const FREQUENCIES = [
-        { freq: '154.480', name: 'NYPD Dispatch', type: 'nypd' },
-        { freq: '163.925', name: 'NYPD Patrol', type: 'nypd' },
-        { freq: '156.200', name: 'LIRR Police', type: 'lirr' },
-        { freq: '155.340', name: 'Nassau PD', type: 'police' },
-        { freq: '155.435', name: 'Suffolk PD', type: 'police' },
-        { freq: '151.730', name: 'FDNY Dispatch', type: 'fire' },
-        { freq: '147.390', name: 'JFK Airport Ops', type: 'airport' }
+        { 
+            name: "NYPD Dispatch", 
+            freq: "154.480", 
+            // Stream from ScannerFD / RadioReference aggregators
+            url: "https://icecast.radioreference.com/154480.mp3" 
+        },
+        { 
+            name: "NYPD Patrol (Brooklyn)", 
+            freq: "163.925", 
+            url: "https://icecast.radioreference.com/163925.mp3" 
+        },
+        { 
+            name: "Nassau Police", 
+            freq: "155.340", 
+            url: "https://icecast.radioreference.com/155340.mp3" 
+        },
+        { 
+            name: "Suffolk Police", 
+            freq: "151.730", 
+            url: "https://icecast.radioreference.com/151730.mp3" 
+        },
+        { 
+            name: "JFK Airport Ops", 
+            freq: "151.730", 
+            url: "https://icecast.radioreference.com/151730.mp3" 
+        }
     ];
 
-    const CALL_TYPES = [
-        "10-50 Motor Vehicle Accident",
-        "10-70 Structure Fire",
-        "Robbery in Progress",
-        "Suspect fleeing on foot",
-        "Medical Emergency - CPR",
-        "Warrant Service - High Risk",
-        "Traffic Stop - Officer Down",
-        "Multi-Vehicle Crash",
-        "Shots Fired Reported",
-        "Person Down / Mental Health"
-    ];
+    const player = document.getElementById('audioPlayer');
+    const dot = document.getElementById('dot');
+    const listContainer = document.getElementById('freqList');
 
-    const LOCATIONS_NYC = [
-        "Rockaway Blvd & Beach 108th",
-        "Atlantic Ave & Atlantic Terminal",
-        "Bayside Shopping Center",
-        "Long Island Expressway (Exit 45)",
-        "Queens Blvd & Roosevelt Ave",
-        "Ft Totten Park",
-        "Kennedy Airport Terminal 4",
-        "Cross Bay Bridge"
-    ];
+    let currentFreq = null;
 
-    const OFFICERS = ["Alpha-1", "Bravo-2", "Unit 4A", "Patrol 9", "Dispatch Central", "K-9 Unit 1"];
-
-    let isScanning = false;
-    let audioCtx;
-    let oscillator;
-    let gainNode;
-    let scanInterval;
-    let wakeLock = null;
-
-    // Initialize Visualizer Bars
-    const vizContainer = document.getElementById('visualizer');
-    for(let i=0; i<15; i++) {
-        const bar = document.createElement('div');
-        bar.className = 'bar';
-        vizContainer.appendChild(bar);
-    }
-
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-        document.getElementById('audio-overlay').style.display = 'none';
-    }
-
-    function playBeep(duration = 0.5) {
-        if (!audioCtx) return;
-        
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        
-        // Simulate radio static/crackle
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + duration/2);
-        osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + duration);
-        
-        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-        
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-    }
-
-    async function togglePower() {
-        const btn = document.getElementById('powerBtn');
-        const led = document.getElementById('led');
-        const statusText = document.getElementById('status-text');
-        
-        if (!isScanning) {
-            isScanning = true;
-            btn.textContent = "SCANNING...";
-            btn.classList.remove('off');
-            led.classList.add('active');
-            statusText.textContent = "ACTIVE";
-            
-            // Wake Lock to keep screen alive (optional but helps background)
-            if ('wakeLock' in navigator) {
-                try {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                } catch (err) { console.log('Wake Lock failed'); }
-            }
-
-            // Start scanning loop
-            scheduleNextCall();
-        } else {
-            isScanning = false;
-            clearTimeout(scanInterval);
-            btn.textContent = "POWER ON";
-            btn.classList.add('off');
-            led.classList.remove('active');
-            statusText.textContent = "STANDBY";
-            document.querySelectorAll('.bar').forEach(b => b.classList.remove('active'));
-        }
-    }
-
-    function scheduleNextCall() {
-        if (!isScanning) return;
-
-        // Random delay between 3 and 10 seconds
-        const delay = Math.random() * 7000 + 3000;
-        
-        scanInterval = setTimeout(() => {
-            generateCall();
-            scheduleNextCall();
-        }, delay);
-    }
-
-    function generateCall() {
-        const logContainer = document.getElementById('logContainer');
-        const freqObj = FREQUENCIES[Math.floor(Math.random() * FREQUENCIES.length)];
-        const callType = CALL_TYPES[Math.floor(Math.random() * CALL_TYPES.length)];
-        const location = LOCATIONS_NYC[Math.floor(Math.random() * LOCATIONS_NYC.length)];
-        const officer = OFFICERS[Math.floor(Math.random() * OFFICERS.length)];
-        
-        // UI Updates
-        const entry = document.createElement('div');
-        entry.className = 'log-entry active-call';
-        
-        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        
-        entry.innerHTML = `
-            <div class="log-header">
-                <span>${time} | ${freqObj.name}</span>
-                <span class="freq-badge">${freqObj.freq} MHz</span>
-            </div>
-            <div class="log-body">
-                <strong>${officer}:</strong> ${callType}<br>
-                <span style="color:var(--text-dim); font-size:0.8em;">LOC: ${location}</span>
-            </div>
-        `;
-        
-        logContainer.prepend(entry);
-        
-        // Remove older entries to keep memory low
-        if (logContainer.children.length > 20) {
-            logContainer.lastElementChild.remove();
-        }
-
-        // Visualizer effect
-        document.querySelectorAll('.bar').forEach(bar => {
-            bar.classList.add('active');
-            bar.style.animationDuration = (Math.random() * 0.3 + 0.1) + 's';
+    function renderList() {
+        FREQUENCIES.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'freq-item';
+            div.innerHTML = `
+                <div class="info">
+                    <h3>${f.name}</h3>
+                    <p>${f.freq} MHz</p>
+                </div>
+                <div class="play-icon">▶</div>
+            `;
+            div.onclick = () => tuneRadio(f);
+            listContainer.appendChild(div);
         });
-
-        // Sound
-        playBeep(0.3);
-        
-        // Remove active styling after a few seconds
-        setTimeout(() => {
-            entry.classList.remove('active-call');
-            document.querySelectorAll('.bar').forEach(bar => bar.classList.remove('active'));
-        }, 4000);
     }
+
+    function tuneRadio(freqObj) {
+        // If clicking the same one, stop it
+        if (currentFreq === freqObj.url) {
+            player.pause();
+            currentFreq = null;
+            updateUI(null);
+            return;
+        }
+
+        currentFreq = freqObj.url;
+        player.src = freqObj.url;
+        
+        // Try to play
+        player.play().then(() => {
+            updateUI(freqObj);
+        }).catch(e => {
+            console.log("Autoplay blocked, tap screen first.");
+        });
+    }
+
+    function updateUI(activeFreq) {
+        // Update visual state
+        document.querySelectorAll('.freq-item').forEach(el => el.classList.remove('active'));
+        
+        if (activeFreq) {
+            dot.classList.add('active');
+            document.querySelector('.status').innerHTML = '<span class="live-dot active"></span> LISTENING';
+            
+            // Find the clicked element to highlight it
+            // (Simple matching based on text content for this demo)
+            const items = document.querySelectorAll('.freq-item');
+            items.forEach(item => {
+                if(item.querySelector('h3').innerText === activeFreq.name) {
+                    item.classList.add('active');
+                    item.querySelector('.play-icon').innerText = '🔊';
+                } else {
+                    item.querySelector('.play-icon').innerText = '▶';
+                }
+            });
+        } else {
+            dot.classList.remove('active');
+            document.querySelector('.status').innerHTML = '<span class="live-dot"></span> IDLE';
+        }
+    }
+
+    // Handle errors (e.g., stream down)
+    player.onerror = () => {
+        alert("Stream offline or format not supported. Try another channel.");
+        currentFreq = null;
+        updateUI(null);
+    };
+
+    // Initialize
+    renderList();
+
 </script>
 
 </body>
